@@ -17,6 +17,8 @@ button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .updates h2{font-size:14px;margin:0 0 8px}.updates ul{margin:0;padding:0;list-style:none}
 .updates li{font-size:13px;padding:3px 0;color:var(--text)}.updates .when{color:var(--muted);margin-right:8px;white-space:nowrap}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.search{margin:0 0 4px}.search input{width:100%;font:inherit;padding:10px 14px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--text)}
+.empty{color:var(--muted);text-align:center;padding:28px 0;font-size:14px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:10px 0}
 .cardhead{display:flex;justify-content:space-between;gap:10px;cursor:pointer;align-items:flex-start}
 .name{font-weight:650;font-size:16px}.meta{color:var(--muted);font-size:13px;margin-top:2px}
@@ -49,20 +51,21 @@ footer a{color:var(--accent)}
 </header>
 <section class="updates" id="updatesBox" hidden><h2 id="updatesTitle"></h2><ul id="updatesList"></ul></section>
 <nav class="chips" id="chips"></nav>
+<div class="search"><input id="search" type="search" placeholder="검색" aria-label="검색" autocomplete="off"></div>
 <main id="cards"><p id="loading">불러오는 중…</p></main>
 <footer id="footer"></footer>
 </div>
 <script>
 "use strict";
 const T={
-ko:{title:"대여 현황판",sub:"Elrics 측정·리뷰 대여 진행 상황 (선착순)",updates:"최근 업데이트",all:"전체",loading:"불러오는 중…",loadErr:"데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.",due:"반환 예정",today:"오늘",overdue:d=>d+"일 지남",inDays:d=>"D-"+d,squig:"측정 그래프 (squig.link)",review:"리뷰 보기",comp:"보정 그래프",raw:"원본 + 타깃",bounds:"선호 구간",target:"타깃",updated:"마지막 업데이트",measured:"측정일",
+ko:{search:"검색",noResults:"검색 결과가 없습니다.",title:"대여 현황판",sub:"Elrics 측정·리뷰 대여 진행 상황 (선착순)",updates:"최근 업데이트",all:"전체",loading:"불러오는 중…",loadErr:"데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.",due:"반환 예정",today:"오늘",overdue:d=>d+"일 지남",inDays:d=>"D-"+d,squig:"측정 그래프 (squig.link)",review:"리뷰 보기",comp:"보정 그래프",raw:"원본 + 타깃",bounds:"선호 구간",target:"타깃",updated:"마지막 업데이트",measured:"측정일",
 status:{queued:"접수",listened:"청취 완료",measured:"측정 완료",uploaded:"업로드 완료",reviewed:"리뷰 완료",returned:"반환 완료"},
 statusSource:{queued:"접수",listened:"테스트 완료",measured:"측정 완료",uploaded:"업로드 완료",reviewed:"리뷰 완료",returned:"반환 완료"},
 steps:{iem:["접수","청취","측정","업로드"],headphone:["접수","청취","측정","업로드"],source:["접수","테스트"]},
 flagSteps:["리뷰","반환"],badge:{both:"완료",returnedOnly:"반환 완료 · 리뷰 예정",reviewedOnly:"리뷰 완료 · 반환 예정"},
 cat:{iem:"이어폰",headphone:"헤드폰",source:"소스 기기"},
 upd:{status:(n,s)=>n+" · "+s,graph:n=>n+" · 측정 그래프 공개",review:n=>n+" · 리뷰 완료",reviewUndo:n=>n+" · 리뷰 완료 취소",return:n=>n+" · 반환 완료",returnUndo:n=>n+" · 반환 완료 취소",new:n=>n+" · 접수",removed:n=>n+" · 목록에서 제외",due:n=>n+" · 반환 예정일 변경",board:()=>"대여 현황판 공개"}},
-en:{title:"Loan Review Progress Board",sub:"Elrics measurement & review loan progress (first in, first served)",updates:"Recent updates",all:"All",loading:"Loading…",loadErr:"Could not load data. Please refresh in a moment.",due:"Due back",today:"today",overdue:d=>d+"d overdue",inDays:d=>"D-"+d,squig:"Measurement (squig.link)",review:"Read review",comp:"Compensated",raw:"Raw + target",bounds:"Preference bounds",target:"Target",updated:"Last updated",measured:"Measured",
+en:{search:"Search",noResults:"No matching units.",title:"Loan Review Progress Board",sub:"Elrics measurement & review loan progress (first in, first served)",updates:"Recent updates",all:"All",loading:"Loading…",loadErr:"Could not load data. Please refresh in a moment.",due:"Due back",today:"today",overdue:d=>d+"d overdue",inDays:d=>"D-"+d,squig:"Measurement (squig.link)",review:"Read review",comp:"Compensated",raw:"Raw + target",bounds:"Preference bounds",target:"Target",updated:"Last updated",measured:"Measured",
 status:{queued:"Received",listened:"Listened",measured:"Measured",uploaded:"Uploaded",reviewed:"Reviewed",returned:"Returned"},
 statusSource:{queued:"Received",listened:"Tested",measured:"Measured",uploaded:"Uploaded",reviewed:"Reviewed",returned:"Returned"},
 steps:{iem:["Received","Listened","Measured","Uploaded"],headphone:["Received","Listened","Measured","Uploaded"],source:["Received","Tested"]},
@@ -76,7 +79,7 @@ function flags(u){return{reviewed:u.reviewed!=null?!!u.reviewed:(u.status==="rev
  returned:u.returned!=null?!!u.returned:u.status==="returned"}}
 function mainIdx(u){const pipe=PIPELINE[u.category]||PIPELINE.iem;const i=pipe.indexOf(u.status);
  return i>=0?i:pipe.length-1} // legacy reviewed/returned status = main pipeline finished
-let lang="ko",filter="__all",DATA=null;
+let lang="ko",filter="__all",query="",DATA=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function statusLabel(u){const t=T[lang],f=flags(u);
@@ -136,6 +139,7 @@ function render(){
  const t=T[lang];document.documentElement.lang=lang;
  $("title").textContent=t.title;$("subtitle").textContent=t.sub;
  $("langBtn").textContent=lang==="ko"?"English":"한국어";
+ $("search").placeholder=t.search;$("search").setAttribute("aria-label",t.search);
  $("updatesTitle").textContent=t.updates;
  const owners=[...new Set(DATA.units.map(u=>u.owner).filter(Boolean))];
  $("chips").innerHTML=[["__all",t.all+" ("+DATA.units.length+")"],
@@ -155,9 +159,11 @@ function render(){
    else if(u.kind==="board")line=t.upd.board();
    else line=t.upd.status(u.unitName,(u.category==="source"?t.statusSource:t.status)[u.toStatus]||u.toStatus||"");
    return "<li><span class='when'>"+esc(fmtDateTime(u.createdAt))+"</span>"+esc(line)+(u.owner?" <span class='when'>· "+esc(u.owner)+"</span>":"")+"</li>"}).join("");
- const units=DATA.units.filter(u=>filter==="__all"||u.owner===filter)
+ const q=query.trim().toLowerCase();
+ const units=DATA.units.filter(u=>(filter==="__all"||u.owner===filter)
+   &&(!q||(u.name+" "+(u.owner||"")).toLowerCase().includes(q)))
    .slice().sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
- $("cards").innerHTML=units.map(u=>{
+ $("cards").innerHTML=!units.length?'<div class="empty">'+esc(t.noResults)+"</div>":units.map(u=>{
    const pipe=PIPELINE[u.category]||PIPELINE.iem,idx=mainIdx(u),f=flags(u);
    const total=pipe.length+2,doneCount=(idx+1)+(f.reviewed?1:0)+(f.returned?1:0);
    const pct=Math.round(doneCount/total*100);
@@ -193,6 +199,7 @@ function render(){
    +' · <a href="https://elrics.squig.link" target="_blank" rel="noopener">elrics.squig.link</a>';
 }
 $("langBtn").onclick=()=>{lang=lang==="ko"?"en":"ko";if(DATA)render()};
+$("search").addEventListener("input",e=>{query=e.target.value;if(DATA)render()});
 fetch("./data.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
  .then(d=>{DATA=d;render()})
  .catch(()=>{$("cards").innerHTML='<div class="err">'+esc(T[lang].loadErr)+"</div>"});
