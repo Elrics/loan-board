@@ -31,11 +31,15 @@ button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .step.done{background:var(--accent);color:#fff}.arrow{color:var(--muted)}
 .step.flag{border:1px dashed var(--border)}.step.flag.done{border-style:solid}.pipe-sep{color:var(--muted);margin:0 2px}
 .due{font-size:13px;margin:6px 0}.due b{color:#d97706}
-.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.links a{color:var(--accent);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:13px}
-.graphbox{margin-top:12px}.graphtools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.graphtools button{font-size:12px;padding:4px 12px}
-.graphtools a{font-size:12px;padding:4px 12px;color:var(--accent);text-decoration:none;border:1px solid var(--accent);border-radius:999px;display:inline-flex;align-items:center}
+.links{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;justify-content:flex-end}
+.links a,.exits a{font-size:12px;color:var(--accent);text-decoration:none;padding:4px 2px;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.links a:hover,.exits a:hover{text-decoration:underline}
+.graphbox{margin-top:12px}.graphtools{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px}
+.segmented{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:var(--card)}
+.segmented button{font-size:12px;padding:5px 14px;border:0;border-radius:0;background:transparent;color:var(--muted);white-space:nowrap}
+.segmented button+button{border-left:1px solid var(--border)}
+.segmented button.on{background:var(--accent);color:#fff}
+.exits{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
 canvas{width:100%;height:auto;display:block;border:1px solid var(--border);border-radius:10px}
 .legend{font-size:12px;color:var(--muted);margin-top:6px}
 footer{color:var(--muted);font-size:12px;margin-top:28px;text-align:center}
@@ -59,14 +63,14 @@ footer a{color:var(--accent)}
 <script>
 "use strict";
 const T={
-ko:{search:"검색",noResults:"검색 결과가 없습니다.",title:"대여 현황판",sub:"Elrics 측정·리뷰 대여 진행 상황 (선착순)",updates:"최근 업데이트",all:"전체",loading:"불러오는 중…",loadErr:"데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.",due:"반환 예정",today:"오늘",overdue:d=>d+"일 지남",inDays:d=>"D-"+d,squig:"측정 그래프 (squig.link)",review:"리뷰 보기",comp:"보정 그래프",raw:"원본 + 타깃",bounds:"선호 구간",target:"타깃",updated:"마지막 업데이트",measured:"측정일",
+ko:{search:"검색",noResults:"검색 결과가 없습니다.",title:"대여 현황판",sub:"Elrics 측정·리뷰 대여 진행 상황 (선착순)",updates:"최근 업데이트",all:"전체",loading:"불러오는 중…",loadErr:"데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.",due:"반환 예정",today:"오늘",overdue:d=>d+"일 지남",inDays:d=>"D-"+d,squig:"Squiglink",review:"리뷰 보기",comp:"보정 그래프",raw:"원본 + 타깃",bounds:"선호 구간",target:"타깃",updated:"마지막 업데이트",measured:"측정일",
 status:{queued:"접수",listened:"청취 완료",measured:"측정 완료",uploaded:"업로드 완료",reviewed:"리뷰 완료",returned:"반환 완료"},
 statusSource:{queued:"접수",listened:"테스트 완료",measured:"측정 완료",uploaded:"업로드 완료",reviewed:"리뷰 완료",returned:"반환 완료"},
 steps:{iem:["접수","청취","측정","업로드"],headphone:["접수","청취","측정","업로드"],source:["접수","테스트"]},
 flagSteps:["리뷰","반환"],badge:{both:"완료",returnedOnly:"반환 완료 · 리뷰 예정",reviewedOnly:"리뷰 완료 · 반환 예정"},
 cat:{iem:"이어폰",headphone:"헤드폰",source:"소스 기기"},
 upd:{status:(n,s)=>n+" · "+s,graph:n=>n+" · 측정 그래프 공개",review:n=>n+" · 리뷰 완료",reviewUndo:n=>n+" · 리뷰 완료 취소",return:n=>n+" · 반환 완료",returnUndo:n=>n+" · 반환 완료 취소",new:n=>n+" · 접수",removed:n=>n+" · 목록에서 제외",due:n=>n+" · 반환 예정일 변경",board:()=>"대여 현황판 공개"}},
-en:{search:"Search",noResults:"No matching units.",title:"Loan Review Progress Board",sub:"Elrics measurement & review loan progress (first in, first served)",updates:"Recent updates",all:"All",loading:"Loading…",loadErr:"Could not load data. Please refresh in a moment.",due:"Due back",today:"today",overdue:d=>d+"d overdue",inDays:d=>"D-"+d,squig:"Measurement (squig.link)",review:"Read review",comp:"Compensated",raw:"Raw + target",bounds:"Preference bounds",target:"Target",updated:"Last updated",measured:"Measured",
+en:{search:"Search",noResults:"No matching units.",title:"Loan Review Progress Board",sub:"Elrics measurement & review loan progress (first in, first served)",updates:"Recent updates",all:"All",loading:"Loading…",loadErr:"Could not load data. Please refresh in a moment.",due:"Due back",today:"today",overdue:d=>d+"d overdue",inDays:d=>"D-"+d,squig:"Squiglink",review:"Read review",comp:"Compensated",raw:"Raw + target",bounds:"Preference bounds",target:"Target",updated:"Last updated",measured:"Measured",
 status:{queued:"Received",listened:"Listened",measured:"Measured",uploaded:"Uploaded",reviewed:"Reviewed",returned:"Returned"},
 statusSource:{queued:"Received",listened:"Tested",measured:"Measured",uploaded:"Uploaded",reviewed:"Reviewed",returned:"Returned"},
 steps:{iem:["Received","Listened","Measured","Uploaded"],headphone:["Received","Listened","Measured","Uploaded"],source:["Received","Tested"]},
@@ -176,16 +180,16 @@ function render(){
      +'<span class="pipe-sep">|</span>'
      +t.flagSteps.map((s,i)=>{const done=i===0?f.reviewed:f.returned;
        return '<span class="step flag'+(done?" done":"")+'">'+(done?"✓ ":"")+esc(s)+"</span>"}).join("");
+   const exitLinks=(u.squigUrl?'<a href="'+esc(u.squigUrl)+'" target="_blank" rel="noopener">'+esc(t.squig)+' ↗</a>':"")
+     +(u.reviewUrl?'<a href="'+esc(u.reviewUrl)+'" target="_blank" rel="noopener">'+esc(t.review)+' ↗</a>':"");
    const graphHtml=u.graph?'<div class="graphbox"><div class="graphtools">'
-     +'<button type="button" data-mode="comp" class="on">'+esc(t.comp)+'</button>'
-     +'<button type="button" data-mode="raw">'+esc(t.raw)+'</button>'
-     +(u.squigUrl?'<a href="'+esc(u.squigUrl)+'" target="_blank" rel="noopener">'+esc(t.squig)+"</a>":"")
-     +(u.reviewUrl?'<a href="'+esc(u.reviewUrl)+'" target="_blank" rel="noopener">'+esc(t.review)+"</a>":"")
+     +'<div class="segmented" role="group"><button type="button" data-mode="comp" class="on">'+esc(t.comp)+'</button>'
+     +'<button type="button" data-mode="raw">'+esc(t.raw)+'</button></div>'
+     +(exitLinks?'<div class="exits">'+exitLinks+'</div>':"")
      +'</div>'
      +'<canvas data-graph="'+u.id+'"></canvas>'
      +'<div class="legend" data-legend="1">'+esc(legendText(u,"comp"))+"</div></div>":"";
-   const links=!u.graph?[(u.squigUrl?'<a href="'+esc(u.squigUrl)+'" target="_blank" rel="noopener">'+esc(t.squig)+"</a>":""),
-     (u.reviewUrl?'<a href="'+esc(u.reviewUrl)+'" target="_blank" rel="noopener">'+esc(t.review)+"</a>":"")].join(""):"";
+   const links=!u.graph?exitLinks:"";
    return '<article class="card" data-card="'+u.id+'"><div class="cardhead"><div>'
      +'<div class="name">'+esc(u.name)+'</div><div class="meta">'+esc(u.owner||"")+" · "+esc(t.cat[u.category]||u.category)+"</div></div>"
      +'<span class="badge">'+esc(statusLabel(u))+"</span></div>"
