@@ -67,26 +67,43 @@ footer a{color:var(--accent)}
 "use strict";
 const T={
 ko:{search:"검색",noResults:"검색 결과가 없습니다.",title:"대여 현황판",sub:"Elrics 측정·리뷰 대여 진행 상황 (선착순)",updates:"최근 업데이트",all:"전체",loading:"불러오는 중…",loadErr:"데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.",due:"반환 예정",today:"오늘",overdue:d=>d+"일 지남",inDays:d=>"D-"+d,squig:"Squiglink",review:"리뷰 보기",comp:"보정 그래프",raw:"원본 + 타깃",bounds:"선호 구간",target:"타깃",updated:"마지막 업데이트",measured:"측정일",
-status:{queued:"접수",listened:"청취 완료",measured:"측정 완료",uploaded:"업로드 완료",reviewed:"리뷰 완료",returned:"반환 완료"},
-statusSource:{queued:"접수",listened:"테스트 완료",measured:"측정 완료",uploaded:"업로드 완료",reviewed:"리뷰 완료",returned:"반환 완료"},
-steps:{iem:["대기 중","청취 완료","측정 완료","업로드 완료"],headphone:["대기 중","청취 완료","측정 완료","업로드 완료"],source:["대기 중","테스트 완료"]},
+status:{queued:"접수",listened:"청취 완료",measured:"측정 완료",uploaded:"측정 완료",reviewed:"리뷰 완료",returned:"반환 완료"},
+statusSource:{queued:"접수",listened:"테스트 완료",measured:"측정 완료",uploaded:"측정 완료",reviewed:"리뷰 완료",returned:"반환 완료"},
+steps:{iem:["대기 중","청취 완료","측정 완료"],headphone:["대기 중","청취 완료","측정 완료"],source:["대기 중","테스트 완료"]},
 flagSteps:["리뷰","반환"],badge:{both:"완료",returnedOnly:"반환 완료 · 리뷰 예정",reviewedOnly:"리뷰 완료 · 반환 예정"},
 cat:{iem:"이어폰",headphone:"헤드폰",source:"소스 기기"},
 upd:{status:(n,s)=>n+" · "+s,graph:n=>n+" · 측정 그래프 공개",review:n=>n+" · 리뷰 완료",reviewUndo:n=>n+" · 리뷰 완료 취소",return:n=>n+" · 반환 완료",returnUndo:n=>n+" · 반환 완료 취소",new:n=>n+" · 접수",removed:n=>n+" · 목록에서 제외",due:n=>n+" · 반환 예정일 변경",board:()=>"대여 현황판 공개"}},
 en:{search:"Search",noResults:"No matching units.",title:"Loan Review Progress Board",sub:"Elrics measurement & review loan progress (first in, first served)",updates:"Recent updates",all:"All",loading:"Loading…",loadErr:"Could not load data. Please refresh in a moment.",due:"Due back",today:"today",overdue:d=>d+"d overdue",inDays:d=>"D-"+d,squig:"Squiglink",review:"Read review",comp:"Compensated",raw:"Raw + target",bounds:"Preference bounds",target:"Target",updated:"Last updated",measured:"Measured",
-status:{queued:"Received",listened:"Listened",measured:"Measured",uploaded:"Uploaded",reviewed:"Reviewed",returned:"Returned"},
-statusSource:{queued:"Received",listened:"Tested",measured:"Measured",uploaded:"Uploaded",reviewed:"Reviewed",returned:"Returned"},
-steps:{iem:["Waiting","Listened","Measured","Uploaded"],headphone:["Waiting","Listened","Measured","Uploaded"],source:["Waiting","Tested"]},
+status:{queued:"Received",listened:"Listened",measured:"Measured",uploaded:"Measured",reviewed:"Reviewed",returned:"Returned"},
+statusSource:{queued:"Received",listened:"Tested",measured:"Measured",uploaded:"Measured",reviewed:"Reviewed",returned:"Returned"},
+steps:{iem:["Waiting","Listened","Measured"],headphone:["Waiting","Listened","Measured"],source:["Waiting","Tested"]},
 flagSteps:["Reviewed","Returned"],badge:{both:"Complete",returnedOnly:"Returned · review pending",reviewedOnly:"Reviewed · return pending"},
 cat:{iem:"IEM",headphone:"Headphone",source:"Source gear"},
 upd:{status:(n,s)=>n+" · "+s,graph:n=>n+" · measurement graph published",review:n=>n+" · review published",reviewUndo:n=>n+" · review completion undone",return:n=>n+" · returned",returnUndo:n=>n+" · return completion undone",new:n=>n+" · received",removed:n=>n+" · removed from list",due:n=>n+" · due date changed",board:()=>"Loan board published"}}
 };
-const PIPELINE={iem:["queued","listened","measured","uploaded"],headphone:["queued","listened","measured","uploaded"],source:["queued","listened"]};
+// For lenders, measured and uploaded are one event ("the graph exists"), so
+// they share a single 측정 완료 segment. Listening stays its own segment.
+// The tracker keeps both stages; this merge is display-only.
+const PIPELINE={iem:["queued","listened","measured"],headphone:["queued","listened","measured"],source:["queued","listened"]};
 // 리뷰/반환 are independent completions beyond the main pipeline, in either order.
 function flags(u){return{reviewed:u.reviewed!=null?!!u.reviewed:(u.status==="reviewed"||u.status==="returned"),
  returned:u.returned!=null?!!u.returned:u.status==="returned"}}
-function mainIdx(u){const pipe=PIPELINE[u.category]||PIPELINE.iem;const i=pipe.indexOf(u.status);
+function mainIdx(u){const pipe=PIPELINE[u.category]||PIPELINE.iem;
+ const st=u.status==="uploaded"?"measured":u.status;const i=pipe.indexOf(st);
  return i>=0?i:pipe.length-1} // legacy reviewed/returned status = main pipeline finished
+// Collapse a unit's measured/uploaded/graph update entries into one 측정 완료
+// line at the latest timestamp (list is newest-first, so the first entry of a
+// cluster wins). A non-measurement entry for the same unit ends its cluster;
+// other units' entries interleaved in between do not. Display-only: the
+// stored updates array is untouched.
+function isMeasureEvent(u){return u.kind==="graph"
+ ||(u.kind==="status"&&(u.toStatus==="measured"||u.toStatus==="uploaded"))}
+function collapseUpdates(list){const out=[],inCluster=new Set();
+ for(const u of list){const key=u.unitId!=null?u.unitId:u.unitName;
+  if(isMeasureEvent(u)){if(inCluster.has(key))continue;inCluster.add(key);
+   out.push(Object.assign({},u,{kind:"measuredMerged"}))}
+  else{inCluster.delete(key);out.push(u)}}
+ return out}
 let lang="ko",filter="__all",query="",DATA=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -164,11 +181,11 @@ function render(){
    ...owners.map(o=>[o,o+" ("+DATA.units.filter(u=>u.owner===o).length+")"])]
   .map(([v,label])=>'<button type="button" data-filter="'+esc(v)+'" class="'+(filter===v?"on":"")+'">'+esc(label)+"</button>").join("");
  document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()});
- const ups=(DATA.updates||[]).filter(u=>filter==="__all"||u.owner===filter).slice(0,10);
+ const ups=collapseUpdates((DATA.updates||[]).filter(u=>filter==="__all"||u.owner===filter)).slice(0,10);
  $("updatesBox").hidden=!ups.length;
  $("updatesList").innerHTML=ups.map(u=>{
    let line;
-   if(u.kind==="graph")line=t.upd.graph(u.unitName);
+   if(u.kind==="measuredMerged"||u.kind==="graph")line=t.upd.status(u.unitName,t.status.measured);
    else if(u.kind==="review")line=u.toStatus==="reviewed"||!u.fromStatus?t.upd.review(u.unitName):t.upd.reviewUndo(u.unitName);
    else if(u.kind==="return")line=u.toStatus==="returned"||!u.fromStatus?t.upd.return(u.unitName):t.upd.returnUndo(u.unitName);
    else if(u.kind==="new")line=t.upd.new(u.unitName);
