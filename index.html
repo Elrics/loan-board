@@ -23,13 +23,14 @@ button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .cardhead{display:flex;justify-content:space-between;gap:10px;cursor:pointer;align-items:flex-start}
 .name{font-weight:650;font-size:16px}.meta{color:var(--muted);font-size:13px;margin-top:2px}
 .badge{background:var(--chip);color:var(--accent);border-radius:999px;padding:3px 10px;font-size:12px;white-space:nowrap;font-weight:600}
-.progress{height:8px;background:var(--bar);border-radius:99px;margin-top:12px;overflow:hidden}
-.progress>div{height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.segbar{display:flex;gap:5px;margin-top:12px}
+.segwrap{flex:1 1 0;min-width:0}
+.seg{height:8px;background:var(--bar);border-radius:99px}
+.seg.done{background:var(--accent)}
+.seglabel{display:none;margin-top:6px;text-align:center;color:var(--muted);font-size:11px;line-height:1.25;white-space:nowrap;letter-spacing:-.02em}
+.card.open .seglabel{display:block}
+@media (max-width:520px){.segbar{gap:4px}.seglabel{font-size:10px}}
 .body{display:none;margin-top:14px}.card.open .body{display:block}
-.pipe{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;margin:8px 0}
-.step{padding:4px 9px;border-radius:999px;background:var(--bar);color:var(--muted)}
-.step.done{background:var(--accent);color:#fff}.arrow{color:var(--muted)}
-.step.flag{border:1px dashed var(--border)}.step.flag.done{border-style:solid}.pipe-sep{color:var(--muted);margin:0 2px}
 .due{font-size:13px;margin:6px 0}.due b{color:#d97706}
 .links{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;justify-content:flex-end}
 .links a,.exits a{font-size:12px;color:var(--muted);text-decoration:none;padding:4px 2px;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
@@ -66,14 +67,14 @@ const T={
 ko:{search:"검색",noResults:"검색 결과가 없습니다.",title:"대여 현황판",sub:"Elrics 측정·리뷰 대여 진행 상황 (선착순)",updates:"최근 업데이트",all:"전체",loading:"불러오는 중…",loadErr:"데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.",due:"반환 예정",today:"오늘",overdue:d=>d+"일 지남",inDays:d=>"D-"+d,squig:"Squiglink",review:"리뷰 보기",comp:"보정 그래프",raw:"원본 + 타깃",bounds:"선호 구간",target:"타깃",updated:"마지막 업데이트",measured:"측정일",
 status:{queued:"접수",listened:"청취 완료",measured:"측정 완료",uploaded:"업로드 완료",reviewed:"리뷰 완료",returned:"반환 완료"},
 statusSource:{queued:"접수",listened:"테스트 완료",measured:"측정 완료",uploaded:"업로드 완료",reviewed:"리뷰 완료",returned:"반환 완료"},
-steps:{iem:["접수","청취","측정","업로드"],headphone:["접수","청취","측정","업로드"],source:["접수","테스트"]},
+steps:{iem:["대기 중","청취 완료","측정 완료","업로드 완료"],headphone:["대기 중","청취 완료","측정 완료","업로드 완료"],source:["대기 중","테스트 완료"]},
 flagSteps:["리뷰","반환"],badge:{both:"완료",returnedOnly:"반환 완료 · 리뷰 예정",reviewedOnly:"리뷰 완료 · 반환 예정"},
 cat:{iem:"이어폰",headphone:"헤드폰",source:"소스 기기"},
 upd:{status:(n,s)=>n+" · "+s,graph:n=>n+" · 측정 그래프 공개",review:n=>n+" · 리뷰 완료",reviewUndo:n=>n+" · 리뷰 완료 취소",return:n=>n+" · 반환 완료",returnUndo:n=>n+" · 반환 완료 취소",new:n=>n+" · 접수",removed:n=>n+" · 목록에서 제외",due:n=>n+" · 반환 예정일 변경",board:()=>"대여 현황판 공개"}},
 en:{search:"Search",noResults:"No matching units.",title:"Loan Review Progress Board",sub:"Elrics measurement & review loan progress (first in, first served)",updates:"Recent updates",all:"All",loading:"Loading…",loadErr:"Could not load data. Please refresh in a moment.",due:"Due back",today:"today",overdue:d=>d+"d overdue",inDays:d=>"D-"+d,squig:"Squiglink",review:"Read review",comp:"Compensated",raw:"Raw + target",bounds:"Preference bounds",target:"Target",updated:"Last updated",measured:"Measured",
 status:{queued:"Received",listened:"Listened",measured:"Measured",uploaded:"Uploaded",reviewed:"Reviewed",returned:"Returned"},
 statusSource:{queued:"Received",listened:"Tested",measured:"Measured",uploaded:"Uploaded",reviewed:"Reviewed",returned:"Returned"},
-steps:{iem:["Received","Listened","Measured","Uploaded"],headphone:["Received","Listened","Measured","Uploaded"],source:["Received","Tested"]},
+steps:{iem:["Waiting","Listened","Measured","Uploaded"],headphone:["Waiting","Listened","Measured","Uploaded"],source:["Waiting","Tested"]},
 flagSteps:["Reviewed","Returned"],badge:{both:"Complete",returnedOnly:"Returned · review pending",reviewedOnly:"Reviewed · return pending"},
 cat:{iem:"IEM",headphone:"Headphone",source:"Source gear"},
 upd:{status:(n,s)=>n+" · "+s,graph:n=>n+" · measurement graph published",review:n=>n+" · review published",reviewUndo:n=>n+" · review completion undone",return:n=>n+" · returned",returnUndo:n=>n+" · return completion undone",new:n=>n+" · received",removed:n=>n+" · removed from list",due:n=>n+" · due date changed",board:()=>"Loan board published"}}
@@ -172,14 +173,14 @@ function render(){
    &&(!q||(u.name+" "+(u.owner||"")).toLowerCase().includes(q)))
    .slice().sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
  $("cards").innerHTML=!units.length?'<div class="empty">'+esc(t.noResults)+"</div>":units.map(u=>{
-   const pipe=PIPELINE[u.category]||PIPELINE.iem,idx=mainIdx(u),f=flags(u);
-   const total=pipe.length+2,doneCount=(idx+1)+(f.reviewed?1:0)+(f.returned?1:0);
-   const pct=Math.round(doneCount/total*100);
+   const idx=mainIdx(u),f=flags(u);
    const steps=t.steps[u.category]||t.steps.iem;
-   const pipeHtml=steps.map((s,i)=>(i?'<span class="arrow">→</span>':"")+'<span class="step'+(i<=idx?" done":"")+'">'+esc(s)+"</span>").join("")
-     +'<span class="pipe-sep">|</span>'
+   const seg=(label,done)=>'<div class="segwrap"><div class="seg'+(done?" done":"")+'"></div>'
+     +'<div class="seglabel">'+esc(label)+"</div></div>";
+   const segHtml='<div class="segbar" role="img" aria-label="'+esc(statusLabel(u))+'">'
+     +steps.map((s,i)=>seg(s,i<=idx)).join("")
      +t.flagSteps.map((s,i)=>{const done=i===0?f.reviewed:f.returned;
-       return '<span class="step flag'+(done?" done":"")+'">'+(done?"✓ ":"")+esc(s)+"</span>"}).join("");
+       return seg((done?"✓ ":"")+s,done)}).join("")+"</div>";
    const exitLinks=(u.squigUrl?'<a href="'+esc(u.squigUrl)+'" target="_blank" rel="noopener">'+esc(t.squig)+' ↗</a>':"")
      +(u.reviewUrl?'<a href="'+esc(u.reviewUrl)+'" target="_blank" rel="noopener">'+esc(t.review)+' ↗</a>':"");
    const graphHtml=u.graph?'<div class="graphbox"><div class="graphtools">'
@@ -193,8 +194,8 @@ function render(){
    return '<article class="card" data-card="'+u.id+'"><div class="cardhead"><div>'
      +'<div class="name">'+esc(u.name)+'</div><div class="meta">'+esc(u.owner||"")+" · "+esc(t.cat[u.category]||u.category)+"</div></div>"
      +'<span class="badge">'+esc(statusLabel(u))+"</span></div>"
-     +'<div class="progress"><div style="width:'+pct+'%"></div></div>'
-     +'<div class="body"><div class="pipe">'+pipeHtml+"</div>"
+     +segHtml
+     +'<div class="body">'
      +(u.returnBy?'<div class="due"><b>'+esc(dueText(u))+"</b></div>":"")
      +graphHtml+(links?'<div class="links">'+links+"</div>":"")+"</div></article>"}).join("");
  document.querySelectorAll(".card").forEach(card=>{
