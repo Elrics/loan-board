@@ -35,6 +35,7 @@ button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .links a{color:var(--accent);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:13px}
 .graphbox{margin-top:12px}.graphtools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .graphtools button{font-size:12px;padding:4px 12px}
+.graphtools a{font-size:12px;padding:4px 12px;color:var(--accent);text-decoration:none;border:1px solid var(--accent);border-radius:999px;display:inline-flex;align-items:center}
 canvas{width:100%;height:auto;display:block;border:1px solid var(--border);border-radius:10px}
 .legend{font-size:12px;color:var(--muted);margin-top:6px}
 footer{color:var(--muted);font-size:12px;margin-top:28px;text-align:center}
@@ -99,6 +100,9 @@ function interp(freqs,vals,f){if(f<=freqs[0])return vals[0];if(f>=freqs[freqs.le
  let lo=0,hi=freqs.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(freqs[m]<=f)lo=m;else hi=m}
  const r=(Math.log(f)-Math.log(freqs[lo]))/(Math.log(freqs[hi])-Math.log(freqs[lo]));return vals[lo]+r*(vals[hi]-vals[lo])}
 function targetFor(u){return DATA.targets[u.category==="iem"?"iem":"headphone"]}
+function legendText(u,mode){const t=T[lang];
+ return targetFor(u).name+(mode==="comp"?" · "+t.bounds:"")
+  +(u.graph&&u.graph.measuredAt?" · "+t.measured+": "+u.graph.measuredAt:"")}
 function drawGraph(canvas,u,mode){
  const g=u.graph,tg=targetFor(u),bounds=DATA.bounds;
  const W=canvas.width=900,H=canvas.height=460,ctx=canvas.getContext("2d");
@@ -174,12 +178,12 @@ function render(){
        return '<span class="step flag'+(done?" done":"")+'">'+(done?"✓ ":"")+esc(s)+"</span>"}).join("");
    const graphHtml=u.graph?'<div class="graphbox"><div class="graphtools">'
      +'<button type="button" data-mode="comp" class="on">'+esc(t.comp)+'</button>'
-     +'<button type="button" data-mode="raw">'+esc(t.raw)+'</button></div>'
+     +'<button type="button" data-mode="raw">'+esc(t.raw)+'</button>'
+     +(u.squigUrl?'<a href="'+esc(u.squigUrl)+'" target="_blank" rel="noopener">'+esc(t.squig)+"</a>":"")
+     +'</div>'
      +'<canvas data-graph="'+u.id+'"></canvas>'
-     +'<div class="legend">'+esc(targetFor(u).name)+" · "+esc(t.bounds)
-     +(u.graph.measuredAt?" · "+esc(t.measured)+": "+esc(u.graph.measuredAt):"")+"</div></div>":"";
-   const links=[u.squigUrl?'<a href="'+esc(u.squigUrl)+'" target="_blank" rel="noopener">'+esc(t.squig)+"</a>":"",
-     u.reviewUrl?'<a href="'+esc(u.reviewUrl)+'" target="_blank" rel="noopener">'+esc(t.review)+"</a>":""].join("");
+     +'<div class="legend" data-legend="1">'+esc(legendText(u,"comp"))+"</div></div>":"";
+   const links=u.reviewUrl?'<a href="'+esc(u.reviewUrl)+'" target="_blank" rel="noopener">'+esc(t.review)+"</a>":"";
    return '<article class="card" data-card="'+u.id+'"><div class="cardhead"><div>'
      +'<div class="name">'+esc(u.name)+'</div><div class="meta">'+esc(u.owner||"")+" · "+esc(t.cat[u.category]||u.category)+"</div></div>"
      +'<span class="badge">'+esc(statusLabel(u))+"</span></div>"
@@ -193,6 +197,7 @@ function render(){
      const cv=card.querySelector("canvas");if(cv&&card.classList.contains("open"))drawGraph(cv,u,card.dataset.mode||"comp")};
    card.querySelectorAll("[data-mode]").forEach(b=>b.onclick=e=>{e.stopPropagation();card.dataset.mode=b.dataset.mode;
      card.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("on",x===b));
+     const lg=card.querySelector("[data-legend]");if(lg)lg.textContent=legendText(u,b.dataset.mode);
      drawGraph(card.querySelector("canvas"),u,b.dataset.mode)});
  });
  $("footer").innerHTML=esc(t.updated)+": "+esc(fmtDateTime(DATA.updatedAt))
