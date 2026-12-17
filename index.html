@@ -180,10 +180,12 @@ function render(){
      +'<button type="button" data-mode="comp" class="on">'+esc(t.comp)+'</button>'
      +'<button type="button" data-mode="raw">'+esc(t.raw)+'</button>'
      +(u.squigUrl?'<a href="'+esc(u.squigUrl)+'" target="_blank" rel="noopener">'+esc(t.squig)+"</a>":"")
+     +(u.reviewUrl?'<a href="'+esc(u.reviewUrl)+'" target="_blank" rel="noopener">'+esc(t.review)+"</a>":"")
      +'</div>'
      +'<canvas data-graph="'+u.id+'"></canvas>'
      +'<div class="legend" data-legend="1">'+esc(legendText(u,"comp"))+"</div></div>":"";
-   const links=u.reviewUrl?'<a href="'+esc(u.reviewUrl)+'" target="_blank" rel="noopener">'+esc(t.review)+"</a>":"";
+   const links=!u.graph?[(u.squigUrl?'<a href="'+esc(u.squigUrl)+'" target="_blank" rel="noopener">'+esc(t.squig)+"</a>":""),
+     (u.reviewUrl?'<a href="'+esc(u.reviewUrl)+'" target="_blank" rel="noopener">'+esc(t.review)+"</a>":"")].join(""):"";
    return '<article class="card" data-card="'+u.id+'"><div class="cardhead"><div>'
      +'<div class="name">'+esc(u.name)+'</div><div class="meta">'+esc(u.owner||"")+" · "+esc(t.cat[u.category]||u.category)+"</div></div>"
      +'<span class="badge">'+esc(statusLabel(u))+"</span></div>"
