@@ -27,6 +27,7 @@ button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .pipe{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;margin:8px 0}
 .step{padding:4px 9px;border-radius:999px;background:var(--bar);color:var(--muted)}
 .step.done{background:var(--accent);color:#fff}.arrow{color:var(--muted)}
+.step.flag{border:1px dashed var(--border)}.step.flag.done{border-style:solid}.pipe-sep{color:var(--muted);margin:0 2px}
 .due{font-size:13px;margin:6px 0}.due b{color:#d97706}
 .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .links a{color:var(--accent);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:13px}
@@ -54,30 +55,42 @@ footer a{color:var(--accent)}
 <script>
 "use strict";
 const T={
-ko:{title:"대여 현황판",sub:"Elrics 측정·리뷰 대여 진행 상황 (선착순)",updates:"최근 업데이트",all:"전체",loading:"불러오는 중…",loadErr:"데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.",due:"반환 예정",today:"오늘",overdue:d=>d+"일 지남",inDays:d=>"D-"+d,squig:"측정 그래프 (squig.link)",review:"리뷰 보기",comp:"보정 그래프",raw:"원본 + 타깃",png:"PNG 다운로드",bounds:"선호 구간",target:"타깃",updated:"마지막 업데이트",measured:"측정일",
+ko:{title:"대여 현황판",sub:"Elrics 측정·리뷰 대여 진행 상황 (선착순)",updates:"최근 업데이트",all:"전체",loading:"불러오는 중…",loadErr:"데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.",due:"반환 예정",today:"오늘",overdue:d=>d+"일 지남",inDays:d=>"D-"+d,squig:"측정 그래프 (squig.link)",review:"리뷰 보기",comp:"보정 그래프",raw:"원본 + 타깃",bounds:"선호 구간",target:"타깃",updated:"마지막 업데이트",measured:"측정일",
 status:{queued:"접수",listened:"청취 완료",measured:"측정 완료",uploaded:"업로드 완료",reviewed:"리뷰 완료",returned:"반환 완료"},
 statusSource:{queued:"접수",listened:"테스트 완료",measured:"측정 완료",uploaded:"업로드 완료",reviewed:"리뷰 완료",returned:"반환 완료"},
-steps:{iem:["접수","청취","측정","업로드","리뷰","반환"],headphone:["접수","청취","측정","업로드","리뷰","반환"],source:["접수","테스트","리뷰","반환"]},
+steps:{iem:["접수","청취","측정","업로드"],headphone:["접수","청취","측정","업로드"],source:["접수","테스트"]},
+flagSteps:["리뷰","반환"],badge:{both:"완료",returnedOnly:"반환 완료 · 리뷰 예정",reviewedOnly:"리뷰 완료 · 반환 예정"},
 cat:{iem:"이어폰",headphone:"헤드폰",source:"소스 기기"},
-upd:{status:(n,s)=>n+" · "+s,graph:n=>n+" · 측정 그래프 공개",review:n=>n+" · 리뷰 공개",new:n=>n+" · 접수",removed:n=>n+" · 목록에서 제외",due:n=>n+" · 반환 예정일 변경",board:()=>"대여 현황판 공개"}},
-en:{title:"Loan Review Progress Board",sub:"Elrics measurement & review loan progress (first in, first served)",updates:"Recent updates",all:"All",loading:"Loading…",loadErr:"Could not load data. Please refresh in a moment.",due:"Due back",today:"today",overdue:d=>d+"d overdue",inDays:d=>"D-"+d,squig:"Measurement (squig.link)",review:"Read review",comp:"Compensated",raw:"Raw + target",png:"Download PNG",bounds:"Preference bounds",target:"Target",updated:"Last updated",measured:"Measured",
+upd:{status:(n,s)=>n+" · "+s,graph:n=>n+" · 측정 그래프 공개",review:n=>n+" · 리뷰 완료",reviewUndo:n=>n+" · 리뷰 완료 취소",return:n=>n+" · 반환 완료",returnUndo:n=>n+" · 반환 완료 취소",new:n=>n+" · 접수",removed:n=>n+" · 목록에서 제외",due:n=>n+" · 반환 예정일 변경",board:()=>"대여 현황판 공개"}},
+en:{title:"Loan Review Progress Board",sub:"Elrics measurement & review loan progress (first in, first served)",updates:"Recent updates",all:"All",loading:"Loading…",loadErr:"Could not load data. Please refresh in a moment.",due:"Due back",today:"today",overdue:d=>d+"d overdue",inDays:d=>"D-"+d,squig:"Measurement (squig.link)",review:"Read review",comp:"Compensated",raw:"Raw + target",bounds:"Preference bounds",target:"Target",updated:"Last updated",measured:"Measured",
 status:{queued:"Received",listened:"Listened",measured:"Measured",uploaded:"Uploaded",reviewed:"Reviewed",returned:"Returned"},
 statusSource:{queued:"Received",listened:"Tested",measured:"Measured",uploaded:"Uploaded",reviewed:"Reviewed",returned:"Returned"},
-steps:{iem:["Received","Listened","Measured","Uploaded","Reviewed","Returned"],headphone:["Received","Listened","Measured","Uploaded","Reviewed","Returned"],source:["Received","Tested","Reviewed","Returned"]},
+steps:{iem:["Received","Listened","Measured","Uploaded"],headphone:["Received","Listened","Measured","Uploaded"],source:["Received","Tested"]},
+flagSteps:["Reviewed","Returned"],badge:{both:"Complete",returnedOnly:"Returned · review pending",reviewedOnly:"Reviewed · return pending"},
 cat:{iem:"IEM",headphone:"Headphone",source:"Source gear"},
-upd:{status:(n,s)=>n+" · "+s,graph:n=>n+" · measurement graph published",review:n=>n+" · review published",new:n=>n+" · received",removed:n=>n+" · removed from list",due:n=>n+" · due date changed",board:()=>"Loan board published"}}
+upd:{status:(n,s)=>n+" · "+s,graph:n=>n+" · measurement graph published",review:n=>n+" · review published",reviewUndo:n=>n+" · review completion undone",return:n=>n+" · returned",returnUndo:n=>n+" · return completion undone",new:n=>n+" · received",removed:n=>n+" · removed from list",due:n=>n+" · due date changed",board:()=>"Loan board published"}}
 };
-const PIPELINE={iem:["queued","listened","measured","uploaded","reviewed","returned"],headphone:["queued","listened","measured","uploaded","reviewed","returned"],source:["queued","listened","reviewed","returned"]};
+const PIPELINE={iem:["queued","listened","measured","uploaded"],headphone:["queued","listened","measured","uploaded"],source:["queued","listened"]};
+// 리뷰/반환 are independent completions beyond the main pipeline, in either order.
+function flags(u){return{reviewed:u.reviewed!=null?!!u.reviewed:(u.status==="reviewed"||u.status==="returned"),
+ returned:u.returned!=null?!!u.returned:u.status==="returned"}}
+function mainIdx(u){const pipe=PIPELINE[u.category]||PIPELINE.iem;const i=pipe.indexOf(u.status);
+ return i>=0?i:pipe.length-1} // legacy reviewed/returned status = main pipeline finished
 let lang="ko",filter="__all",DATA=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function statusLabel(u){const t=T[lang];return (u.category==="source"?t.statusSource:t.status)[u.status]||u.status}
+function statusLabel(u){const t=T[lang],f=flags(u);
+ if(f.reviewed&&f.returned)return t.badge.both;
+ if(f.returned)return t.badge.returnedOnly;
+ if(f.reviewed)return t.badge.reviewedOnly;
+ const pipe=PIPELINE[u.category]||PIPELINE.iem;
+ return (u.category==="source"?t.statusSource:t.status)[pipe[mainIdx(u)]]||u.status}
 function fmtDateTime(iso){if(!iso)return"";const d=new Date(iso);if(isNaN(d))return iso;
  return d.toLocaleString(lang==="ko"?"ko-KR":"en-US",{timeZone:"Asia/Seoul",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false})}
 function dueText(u){if(!u.returnBy)return"";const t=T[lang];
  const today=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Seoul"}));today.setHours(0,0,0,0);
  const due=new Date(u.returnBy+"T00:00:00");const days=Math.round((due-today)/86400000);
- const tag=u.status==="returned"?"":(days===0?" ("+t.today+")":days>0?" ("+t.inDays(days)+")":" ("+t.overdue(-days)+")");
+ const tag=flags(u).returned?"":(days===0?" ("+t.today+")":days>0?" ("+t.inDays(days)+")":" ("+t.overdue(-days)+")");
  return t.due+": "+u.returnBy+tag}
 function interp(freqs,vals,f){if(f<=freqs[0])return vals[0];if(f>=freqs[freqs.length-1])return vals[vals.length-1];
  let lo=0,hi=freqs.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(freqs[m]<=f)lo=m;else hi=m}
@@ -134,7 +147,8 @@ function render(){
  $("updatesList").innerHTML=ups.map(u=>{
    let line;
    if(u.kind==="graph")line=t.upd.graph(u.unitName);
-   else if(u.kind==="review")line=t.upd.review(u.unitName);
+   else if(u.kind==="review")line=u.toStatus==="reviewed"||!u.fromStatus?t.upd.review(u.unitName):t.upd.reviewUndo(u.unitName);
+   else if(u.kind==="return")line=u.toStatus==="returned"||!u.fromStatus?t.upd.return(u.unitName):t.upd.returnUndo(u.unitName);
    else if(u.kind==="new")line=t.upd.new(u.unitName);
    else if(u.kind==="removed")line=t.upd.removed(u.unitName);
    else if(u.kind==="due")line=t.upd.due(u.unitName);
@@ -144,10 +158,14 @@ function render(){
  const units=DATA.units.filter(u=>filter==="__all"||u.owner===filter)
    .slice().sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
  $("cards").innerHTML=units.map(u=>{
-   const pipe=PIPELINE[u.category]||PIPELINE.iem,idx=Math.max(0,pipe.indexOf(u.status));
-   const pct=Math.round((idx+1)/pipe.length*100);
+   const pipe=PIPELINE[u.category]||PIPELINE.iem,idx=mainIdx(u),f=flags(u);
+   const total=pipe.length+2,doneCount=(idx+1)+(f.reviewed?1:0)+(f.returned?1:0);
+   const pct=Math.round(doneCount/total*100);
    const steps=t.steps[u.category]||t.steps.iem;
-   const pipeHtml=steps.map((s,i)=>(i?'<span class="arrow">→</span>':"")+'<span class="step'+(i<=idx?" done":"")+'">'+esc(s)+"</span>").join("");
+   const pipeHtml=steps.map((s,i)=>(i?'<span class="arrow">→</span>':"")+'<span class="step'+(i<=idx?" done":"")+'">'+esc(s)+"</span>").join("")
+     +'<span class="pipe-sep">|</span>'
+     +t.flagSteps.map((s,i)=>{const done=i===0?f.reviewed:f.returned;
+       return '<span class="step flag'+(done?" done":"")+'">'+(done?"✓ ":"")+esc(s)+"</span>"}).join("");
    const graphHtml=u.graph?'<div class="graphbox"><div class="graphtools">'
      +'<button type="button" data-mode="comp" class="on">'+esc(t.comp)+'</button>'
      +'<button type="button" data-mode="raw">'+esc(t.raw)+'</button></div>'
