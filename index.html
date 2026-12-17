@@ -150,8 +150,7 @@ function render(){
    const pipeHtml=steps.map((s,i)=>(i?'<span class="arrow">→</span>':"")+'<span class="step'+(i<=idx?" done":"")+'">'+esc(s)+"</span>").join("");
    const graphHtml=u.graph?'<div class="graphbox"><div class="graphtools">'
      +'<button type="button" data-mode="comp" class="on">'+esc(t.comp)+'</button>'
-     +'<button type="button" data-mode="raw">'+esc(t.raw)+'</button>'
-     +'<button type="button" data-png="1">'+esc(t.png)+'</button></div>'
+     +'<button type="button" data-mode="raw">'+esc(t.raw)+'</button></div>'
      +'<canvas data-graph="'+u.id+'"></canvas>'
      +'<div class="legend">'+esc(targetFor(u).name)+" · "+esc(t.bounds)
      +(u.graph.measuredAt?" · "+esc(t.measured)+": "+esc(u.graph.measuredAt):"")+"</div></div>":"";
@@ -171,10 +170,6 @@ function render(){
    card.querySelectorAll("[data-mode]").forEach(b=>b.onclick=e=>{e.stopPropagation();card.dataset.mode=b.dataset.mode;
      card.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("on",x===b));
      drawGraph(card.querySelector("canvas"),u,b.dataset.mode)});
-   const png=card.querySelector("[data-png]");
-   if(png)png.onclick=e=>{e.stopPropagation();const cv=card.querySelector("canvas");
-     drawGraph(cv,u,card.dataset.mode||"comp");
-     const a=document.createElement("a");a.download=u.name.replace(/[^\w\- ]+/g,"")+".png";a.href=cv.toDataURL("image/png");a.click()};
  });
  $("footer").innerHTML=esc(t.updated)+": "+esc(fmtDateTime(DATA.updatedAt))
    +' · <a href="https://elrics.squig.link" target="_blank" rel="noopener">elrics.squig.link</a>';
