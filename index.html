@@ -3,31 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>대여 현황판 · Loan Review Progress Board</title>
+<title>대여 기기 진행 현황 · Loaned gear progress</title>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--text:#1a1d21;--muted:#6b7280;--border:#e2e5ea;--accent:#2563eb;--bar:#e5e7eb;--chip:#eef2ff}
-@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f26;--text:#e8eaed;--muted:#9aa3af;--border:#2c323c;--accent:#60a5fa;--bar:#2c323c;--chip:#1e2a45}}
+:root{--bg:#eef0f2;--card:#fff;--text:#111827;--muted:#667085;--border:#d8dde3;--accent:#111827;--accent-text:#fff;--bar:#e5e7eb;--chip:#eef0f3;--toggle:#e3e6ea;--quiet:#e8eaee}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f26;--text:#e8eaed;--muted:#9aa3af;--border:#2c323c;--accent:#f3f4f6;--accent-text:#111827;--bar:#2c323c;--chip:#252b34;--toggle:#252b34;--quiet:#252b34}}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text)}
-.wrap{max-width:860px;margin:0 auto;padding:20px 14px 40px}
-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-h1{font-size:24px;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:4px}
-button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:6px 14px}
-button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.updates{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 16px;margin:16px 0}
-.updates h2{font-size:14px;margin:0 0 8px}.updates ul{margin:0;padding:0;list-style:none}
-.updates li{font-size:13px;padding:3px 0;color:var(--text)}.updates .when{color:var(--muted);margin-right:8px;white-space:nowrap}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.toolbar .chips{flex-wrap:nowrap}
-.toolbar .chips button{height:40px;padding:0 14px;white-space:nowrap}
-.search{flex:1 1 220px;min-width:180px}.search input{width:100%;height:40px;font:inherit;padding:0 14px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--text)}
-.sort{flex:0 0 auto}.sort select{height:40px;font:inherit;padding:0 30px 0 14px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--text);cursor:pointer}
-@media (max-width:640px){.search{flex-basis:100%}.toolbar .chips{flex:1 1 auto;flex-wrap:wrap}.sort{margin-left:auto}}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 44px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+h1{font-size:30px;line-height:1.2;margin:0;letter-spacing:-.02em}.sub{color:var(--muted);font-size:15px;margin-top:6px}
+button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;padding:6px 14px}
+button.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.lang-toggle{display:inline-flex;flex:0 0 auto;gap:2px;padding:3px;border-radius:999px;background:var(--toggle)}
+.lang-toggle button{border:0;border-radius:999px;background:transparent;color:var(--muted);padding:7px 16px;font-weight:650}
+.lang-toggle button.on{background:var(--accent);color:var(--accent-text)}
+.updates{border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:18px 0 16px;margin:24px 0 0}
+.updates h2{font-size:16px;margin:0 0 10px}.updates ul{margin:0;padding:0;list-style:none}
+.updates li{font-size:14px;line-height:1.45;padding:4px 0;color:var(--text)}.updates .when{color:var(--muted);margin-right:8px;white-space:nowrap}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 10px}
+.search{position:relative;flex:1 1 280px;min-width:210px}
+.search svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search input{width:100%;height:46px;font:inherit;padding:0 14px 0 42px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text)}
+.select-wrap{flex:0 0 auto}.select-wrap select{height:46px;font:inherit;padding:0 34px 0 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);cursor:pointer}
+#lenderFilter{min-width:150px}#sort{min-width:128px}
+.search input:focus,.select-wrap select:focus{outline:2px solid var(--accent);outline-offset:1px}
+@media (max-width:640px){.wrap{padding:20px 12px 40px}h1{font-size:26px}.lang-toggle button{padding:6px 12px}.search{flex-basis:100%}.filter-wrap{flex:1 1 150px}.filter-wrap select{width:100%}.sort-wrap{margin-left:auto}}
+.fold-actions{display:flex;gap:8px;margin:8px 0 16px}
+.fold-actions button{border-color:transparent;background:var(--quiet);border-radius:10px;padding:8px 14px;font-size:14px}
 .empty{color:var(--muted);text-align:center;padding:28px 0;font-size:14px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:10px 0}
 .cardhead{display:flex;justify-content:space-between;gap:10px;cursor:pointer;align-items:flex-start}
 .name{font-weight:650;font-size:16px}.meta{color:var(--muted);font-size:13px;margin-top:2px}
-.badge{background:var(--chip);color:var(--accent);border-radius:999px;padding:3px 10px;font-size:12px;white-space:nowrap;font-weight:600}
+.badge{background:var(--chip);color:var(--text);border-radius:999px;padding:3px 10px;font-size:12px;white-space:nowrap;font-weight:600}
 .segbar{display:flex;gap:5px;margin-top:12px}
 .segwrap{flex:1 1 0;min-width:0}
 .seg{height:8px;background:var(--bar);border-radius:99px}
@@ -46,12 +52,12 @@ button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .segmented{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:var(--card)}
 .segmented button{font-size:12px;padding:5px 14px;border:0;border-radius:0;background:transparent;color:var(--muted);white-space:nowrap}
 .segmented button+button{border-left:1px solid var(--border)}
-.segmented button.on{background:var(--accent);color:#fff}
+.segmented button.on{background:var(--accent);color:var(--accent-text)}
 .exits{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
 canvas{width:100%;height:auto;display:block;border:1px solid var(--border);border-radius:10px}
 .legend{font-size:12px;color:var(--muted);margin-top:6px}
 footer{color:var(--muted);font-size:12px;margin-top:28px;text-align:center}
-footer a{color:var(--accent)}
+footer a{color:var(--muted)}footer a:hover,footer a:focus-visible{color:var(--text)}
 .err{background:#fef2f2;color:#b91c1c;border-radius:12px;padding:14px}
 @media (prefers-color-scheme:dark){.err{background:#3a1d1d;color:#fca5a5}}
 </style>
@@ -59,14 +65,24 @@ footer a{color:var(--accent)}
 <body>
 <div class="wrap">
 <header>
-<div><h1 id="title">대여 현황판</h1><div class="sub" id="subtitle"></div></div>
-<button id="langBtn" type="button">English</button>
+<div><h1 id="title">대여 기기 진행 현황</h1><div class="sub" id="subtitle"></div></div>
+<div class="lang-toggle" role="group" aria-label="Language">
+<button type="button" data-lang="ko" class="on" aria-pressed="true">한국어</button>
+<button type="button" data-lang="en" aria-pressed="false">English</button>
+</div>
 </header>
 <section class="updates" id="updatesBox" hidden><h2 id="updatesTitle"></h2><ul id="updatesList"></ul></section>
 <div class="toolbar">
-<div class="search"><input id="search" type="search" placeholder="검색" aria-label="검색" autocomplete="off"></div>
-<nav class="chips" id="chips"></nav>
-<div class="sort"><select id="sort" aria-label="정렬"></select></div>
+<div class="search">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<input id="search" type="search" placeholder="기기 이름·대여자 검색" aria-label="기기 이름·대여자 검색" autocomplete="off">
+</div>
+<div class="select-wrap filter-wrap"><select id="lenderFilter" aria-label="대여자"></select></div>
+<div class="select-wrap sort-wrap"><select id="sort" aria-label="정렬"></select></div>
+</div>
+<div class="fold-actions">
+<button id="expandAll" type="button">모두 펼치기</button>
+<button id="collapseAll" type="button">모두 접기</button>
 </div>
 <main id="cards"><p id="loading">불러오는 중…</p></main>
 <footer id="footer"></footer>
@@ -74,14 +90,14 @@ footer a{color:var(--accent)}
 <script>
 "use strict";
 const T={
-ko:{search:"검색",sortLabel:"정렬",sort:{received:"접수순",name:"이름순",lender:"대여자순",progress:"진행순",due:"반납일순"},noResults:"검색 결과가 없습니다.",title:"대여 현황판",sub:"Elrics 측정·리뷰 대여 진행 상황 (선착순)",updates:"최근 업데이트",all:"전체",loading:"불러오는 중…",loadErr:"데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.",due:"반환 예정",today:"오늘",overdue:d=>d+"일 지남",inDays:d=>"D-"+d,squig:"Squiglink",review:"리뷰 보기",comp:"보정 그래프",raw:"원본 + 타깃",bounds:"선호 구간",target:"타깃",updated:"마지막 업데이트",measured:"측정일",
+ko:{search:"기기 이름·대여자 검색",filterLabel:"대여자",sortLabel:"정렬",expandAll:"모두 펼치기",collapseAll:"모두 접기",sort:{received:"접수순",name:"이름순",lender:"대여자순",progress:"진행순",due:"반납일순"},noResults:"검색 결과가 없습니다.",title:"대여 기기 진행 현황",counts:(total,inProgress,done)=>"총 "+total+"대 · 진행 중 "+inProgress+"대 · 완료 "+done+"대",updates:"최근 업데이트",all:"전체",loading:"불러오는 중…",loadErr:"데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.",due:"반환 예정",today:"오늘",overdue:d=>d+"일 지남",inDays:d=>"D-"+d,squig:"Squiglink",review:"리뷰 보기",comp:"보정 그래프",raw:"원본 + 타깃",bounds:"선호 구간",target:"타깃",updated:"마지막 업데이트",measured:"측정일",
 status:{queued:"접수",listened:"청취 완료",measured:"측정 완료",uploaded:"측정 완료",reviewed:"리뷰 완료",returned:"반환 완료"},
 statusSource:{queued:"접수",listened:"테스트 완료",measured:"측정 완료",uploaded:"측정 완료",reviewed:"리뷰 완료",returned:"반환 완료"},
 steps:{iem:["접수","청취","측정"],headphone:["접수","청취","측정"],source:["접수","테스트"]},
 flagSteps:["리뷰","반환"],badge:{both:"완료",returnedOnly:"반환 완료 · 리뷰 예정",reviewedOnly:"리뷰 완료 · 반환 예정"},
 cat:{iem:"이어폰",headphone:"헤드폰",source:"소스 기기"},
 upd:{status:(n,s)=>n+" · "+s,graph:n=>n+" · 측정 그래프 공개",review:n=>n+" · 리뷰 완료",reviewUndo:n=>n+" · 리뷰 완료 취소",return:n=>n+" · 반환 완료",returnUndo:n=>n+" · 반환 완료 취소",new:n=>n+" · 접수",removed:n=>n+" · 목록에서 제외",due:n=>n+" · 반환 예정일 변경",board:()=>"대여 현황판 공개"}},
-en:{search:"Search",sortLabel:"Sort",sort:{received:"Received order",name:"Name",lender:"Lender",progress:"Progress",due:"Due date"},noResults:"No matching units.",title:"Loan Review Progress Board",sub:"Elrics measurement & review loan progress (first in, first served)",updates:"Recent updates",all:"All",loading:"Loading…",loadErr:"Could not load data. Please refresh in a moment.",due:"Due back",today:"today",overdue:d=>d+"d overdue",inDays:d=>"D-"+d,squig:"Squiglink",review:"Read review",comp:"Compensated",raw:"Raw + target",bounds:"Preference bounds",target:"Target",updated:"Last updated",measured:"Measured",
+en:{search:"Search gear or lender",filterLabel:"Lender",sortLabel:"Sort",expandAll:"Expand all",collapseAll:"Collapse all",sort:{received:"Received order",name:"Name",lender:"Lender",progress:"Progress",due:"Due date"},noResults:"No matching units.",title:"Loaned gear progress",counts:(total,inProgress,done)=>total+" unit"+(total===1?"":"s")+" · "+inProgress+" in progress · "+done+" done",updates:"Recent updates",all:"All",loading:"Loading…",loadErr:"Could not load data. Please refresh in a moment.",due:"Due back",today:"today",overdue:d=>d+"d overdue",inDays:d=>"D-"+d,squig:"Squiglink",review:"Read review",comp:"Compensated",raw:"Raw + target",bounds:"Preference bounds",target:"Target",updated:"Last updated",measured:"Measured",
 status:{queued:"Received",listened:"Listened",measured:"Measured",uploaded:"Measured",reviewed:"Reviewed",returned:"Returned"},
 statusSource:{queued:"Received",listened:"Tested",measured:"Measured",uploaded:"Measured",reviewed:"Reviewed",returned:"Returned"},
 steps:{iem:["Received","Listened","Measured"],headphone:["Received","Listened","Measured"],source:["Received","Tested"]},
@@ -192,17 +208,21 @@ function drawGraph(canvas,u,mode){
 }
 function render(){
  const t=T[lang];document.documentElement.lang=lang;
- $("title").textContent=t.title;$("subtitle").textContent=t.sub;
- $("langBtn").textContent=lang==="ko"?"English":"한국어";
+ const doneCount=DATA.units.filter(u=>{const f=flags(u);return f.reviewed&&f.returned}).length;
+ $("title").textContent=t.title;
+ $("subtitle").textContent=t.counts(DATA.units.length,DATA.units.length-doneCount,doneCount);
+ document.querySelectorAll("[data-lang]").forEach(b=>{const on=b.dataset.lang===lang;
+  b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});
  $("search").placeholder=t.search;$("search").setAttribute("aria-label",t.search);
+ $("lenderFilter").setAttribute("aria-label",t.filterLabel);
  $("sort").setAttribute("aria-label",t.sortLabel);
+ $("expandAll").textContent=t.expandAll;$("collapseAll").textContent=t.collapseAll;
  $("sort").innerHTML=SORT_MODES.map(m=>'<option value="'+m+'"'+(sortMode===m?" selected":"")+">"+esc(t.sort[m])+"</option>").join("");
  $("updatesTitle").textContent=t.updates;
  const owners=[...new Set(DATA.units.map(u=>u.owner).filter(Boolean))];
- $("chips").innerHTML=[["__all",t.all+" ("+DATA.units.length+")"],
+ $("lenderFilter").innerHTML=[["__all",t.all+" ("+DATA.units.length+")"],
    ...owners.map(o=>[o,o+" ("+DATA.units.filter(u=>u.owner===o).length+")"])]
-  .map(([v,label])=>'<button type="button" data-filter="'+esc(v)+'" class="'+(filter===v?"on":"")+'">'+esc(label)+"</button>").join("");
- document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()});
+  .map(([v,label])=>'<option value="'+esc(v)+'"'+(filter===v?" selected":"")+">"+esc(label)+"</option>").join("");
  const ups=collapseUpdates((DATA.updates||[]).filter(u=>filter==="__all"||u.owner===filter)).slice(0,10);
  $("updatesBox").hidden=!ups.length;
  $("updatesList").innerHTML=ups.map(u=>{
@@ -256,9 +276,17 @@ function render(){
  $("footer").innerHTML=esc(t.updated)+": "+esc(fmtDateTime(DATA.updatedAt))
    +' · <a href="https://elrics.squig.link" target="_blank" rel="noopener">elrics.squig.link</a>';
 }
-$("langBtn").onclick=()=>{lang=lang==="ko"?"en":"ko";if(DATA)render()};
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;if(DATA)render()});
 $("search").addEventListener("input",e=>{query=e.target.value;if(DATA)render()});
+$("lenderFilter").addEventListener("change",e=>{filter=e.target.value;if(DATA)render()});
 $("sort").addEventListener("change",e=>{sortMode=e.target.value;if(DATA)render()});
+function setAllCards(open){document.querySelectorAll(".card").forEach(card=>{
+ card.classList.toggle("open",open);
+ if(open){const cv=card.querySelector("canvas");
+  const u=DATA&&DATA.units.find(x=>String(x.id)===card.dataset.card);
+  if(cv&&u)drawGraph(cv,u,card.dataset.mode||"comp")}})}
+$("expandAll").onclick=()=>setAllCards(true);
+$("collapseAll").onclick=()=>setAllCards(false);
 fetch("./data.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
  .then(d=>{DATA=d;render()})
  .catch(()=>{$("cards").innerHTML='<div class="err">'+esc(T[lang].loadErr)+"</div>"});
