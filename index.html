@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>대여 기기 진행 현황 · Loaned gear progress</title>
+<title>대여 현황판 · Loaned gear progress</title>
 <style>
 :root{--bg:#eef0f2;--card:#fff;--text:#111827;--muted:#667085;--border:#d8dde3;--accent:#111827;--accent-text:#fff;--bar:#e5e7eb;--chip:#eef0f3;--toggle:#e3e6ea;--quiet:#e8eaee;--control-radius:12px}
 @media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f26;--text:#e8eaed;--muted:#9aa3af;--border:#2c323c;--accent:#f3f4f6;--accent-text:#111827;--bar:#2c323c;--chip:#252b34;--toggle:#252b34;--quiet:#252b34}}
@@ -66,7 +66,7 @@ footer a{color:var(--muted)}footer a:hover,footer a:focus-visible{color:var(--te
 <body>
 <div class="wrap">
 <header>
-<div><h1 id="title">대여 기기 진행 현황</h1><div class="sub" id="subtitle"></div></div>
+<div><h1 id="title">대여 현황판</h1><div class="sub" id="subtitle"></div></div>
 <div class="lang-toggle" role="group" aria-label="Language">
 <button type="button" data-lang="ko" class="on" aria-pressed="true">한국어</button>
 <button type="button" data-lang="en" aria-pressed="false">English</button>
@@ -91,7 +91,7 @@ footer a{color:var(--muted)}footer a:hover,footer a:focus-visible{color:var(--te
 <script>
 "use strict";
 const T={
-ko:{search:"기기 이름·대여자 검색",filterLabel:"대여자",sortLabel:"정렬",expandAll:"모두 펼치기",collapseAll:"모두 접기",sort:{received:"접수순",name:"이름순",lender:"대여자순",progress:"진행순",due:"반납일순"},noResults:"검색 결과가 없습니다.",title:"대여 기기 진행 현황",counts:(total,inProgress,done)=>"총 "+total+"대 · 진행 중 "+inProgress+"대 · 완료 "+done+"대",updates:"최근 업데이트",all:"전체",loading:"불러오는 중…",loadErr:"데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.",due:"반환 예정",today:"오늘",overdue:d=>d+"일 지남",inDays:d=>"D-"+d,squig:"Squiglink",review:"리뷰 보기",comp:"보정 그래프",raw:"원본 + 타깃",bounds:"선호 구간",target:"타깃",updated:"마지막 업데이트",measured:"측정일",
+ko:{search:"기기 이름·대여자 검색",filterLabel:"대여자",sortLabel:"정렬",expandAll:"모두 펼치기",collapseAll:"모두 접기",sort:{received:"접수순",name:"이름순",lender:"대여자순",progress:"진행순",due:"반납일순"},noResults:"검색 결과가 없습니다.",title:"대여 현황판",counts:(total,inProgress,done)=>"총 "+total+"대 · 진행 중 "+inProgress+"대 · 완료 "+done+"대",updates:"최근 업데이트",all:"전체",loading:"불러오는 중…",loadErr:"데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.",due:"반환 예정",today:"오늘",overdue:d=>d+"일 지남",inDays:d=>"D-"+d,squig:"Squiglink",review:"리뷰 보기",comp:"보정 그래프",raw:"원본 + 타깃",bounds:"선호 구간",target:"타깃",updated:"마지막 업데이트",measured:"측정일",
 status:{queued:"접수",listened:"청취 완료",measured:"측정 완료",uploaded:"측정 완료",reviewed:"리뷰 완료",returned:"반환 완료"},
 statusSource:{queued:"접수",listened:"테스트 완료",measured:"측정 완료",uploaded:"측정 완료",reviewed:"리뷰 완료",returned:"반환 완료"},
 steps:{iem:["접수","청취","측정"],headphone:["접수","청취","측정"],source:["접수","테스트"]},
