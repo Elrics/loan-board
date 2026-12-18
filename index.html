@@ -173,7 +173,15 @@ function legendText(u,mode){const t=T[lang];
   +(u.graph&&u.graph.measuredAt?" · "+t.measured+": "+u.graph.measuredAt:"")}
 function drawGraph(canvas,u,mode){
  const g=u.graph,tg=targetFor(u),bounds=DATA.bounds;
- const W=canvas.width=900,H=canvas.height=460,ctx=canvas.getContext("2d");
+ const W=900,H=460,ctx=canvas.getContext("2d");
+ // Backing store = displayed CSS size x devicePixelRatio (capped at 3) so
+ // lines/text stay sharp on Retina/mobile; drawing keeps 900x460 logical
+ // coordinates, so CSS layout size, line widths and fonts are unchanged.
+ const cssW=canvas.clientWidth||W;
+ const scale=cssW*Math.min(window.devicePixelRatio||1,3)/W;
+ canvas.width=Math.max(1,Math.round(W*scale));
+ canvas.height=Math.max(1,Math.round(H*scale));
+ ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
  const dark=matchMedia("(prefers-color-scheme: dark)").matches;
  ctx.fillStyle=dark?"#1b1f26":"#ffffff";ctx.fillRect(0,0,W,H);
  const pad={l:52,r:16,t:34,b:36},iw=W-pad.l-pad.r,ih=H-pad.t-pad.b;
@@ -209,6 +217,10 @@ function drawGraph(canvas,u,mode){
 }
 function render(){
  const t=T[lang];document.documentElement.lang=lang;
+ // Preserve expanded cards (and graph mode) across re-renders — language
+ // switch, search, filter, sort — so visible graphs redraw in place.
+ const openState={};
+ document.querySelectorAll(".card.open").forEach(c=>{openState[c.dataset.card]=c.dataset.mode||"comp"});
  const doneCount=DATA.units.filter(u=>{const f=flags(u);return f.reviewed&&f.returned}).length;
  $("title").textContent=t.title;
  $("subtitle").textContent=t.counts(DATA.units.length,DATA.units.length-doneCount,doneCount);
@@ -273,6 +285,11 @@ function render(){
      card.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("on",x===b));
      const lg=card.querySelector("[data-legend]");if(lg)lg.textContent=legendText(u,b.dataset.mode);
      drawGraph(card.querySelector("canvas"),u,b.dataset.mode)});
+   if(openState[card.dataset.card]){
+     card.classList.add("open");card.dataset.mode=openState[card.dataset.card];
+     card.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("on",x.dataset.mode===card.dataset.mode));
+     const lg=card.querySelector("[data-legend]");if(lg)lg.textContent=legendText(u,card.dataset.mode);
+     const cv=card.querySelector("canvas");if(cv)drawGraph(cv,u,card.dataset.mode)}
  });
  $("footer").innerHTML=esc(t.updated)+": "+esc(fmtDateTime(DATA.updatedAt))
    +' · <a href="https://elrics.squig.link" target="_blank" rel="noopener">elrics.squig.link</a>';
@@ -288,6 +305,13 @@ function setAllCards(open){document.querySelectorAll(".card").forEach(card=>{
   if(cv&&u)drawGraph(cv,u,card.dataset.mode||"comp")}})}
 $("expandAll").onclick=()=>setAllCards(true);
 $("collapseAll").onclick=()=>setAllCards(false);
+let resizeTimer=null;
+window.addEventListener("resize",()=>{clearTimeout(resizeTimer);
+ resizeTimer=setTimeout(()=>{if(!DATA)return;
+  document.querySelectorAll(".card.open").forEach(card=>{
+   const cv=card.querySelector("canvas");
+   const u=DATA.units.find(x=>String(x.id)===card.dataset.card);
+   if(cv&&u)drawGraph(cv,u,card.dataset.mode||"comp")})},150)});
 fetch("./data.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
  .then(d=>{DATA=d;render()})
  .catch(()=>{$("cards").innerHTML='<div class="err">'+esc(T[lang].loadErr)+"</div>"});
