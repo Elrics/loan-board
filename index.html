@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>대여 기기 진행 현황 · Loaned gear progress</title>
 <style>
-:root{--bg:#eef0f2;--card:#fff;--text:#111827;--muted:#667085;--border:#d8dde3;--accent:#111827;--accent-text:#fff;--bar:#e5e7eb;--chip:#eef0f3;--toggle:#e3e6ea;--quiet:#e8eaee}
+:root{--bg:#eef0f2;--card:#fff;--text:#111827;--muted:#667085;--border:#d8dde3;--accent:#111827;--accent-text:#fff;--bar:#e5e7eb;--chip:#eef0f3;--toggle:#e3e6ea;--quiet:#e8eaee;--control-radius:12px}
 @media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f26;--text:#e8eaed;--muted:#9aa3af;--border:#2c323c;--accent:#f3f4f6;--accent-text:#111827;--bar:#2c323c;--chip:#252b34;--toggle:#252b34;--quiet:#252b34}}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text)}
 .wrap{max-width:900px;margin:0 auto;padding:24px 16px 44px}
@@ -22,13 +22,14 @@ button.on{background:var(--accent);color:var(--accent-text);border-color:var(--a
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 10px}
 .search{position:relative;flex:1 1 280px;min-width:210px}
 .search svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
-.search input{width:100%;height:46px;font:inherit;padding:0 14px 0 42px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text)}
-.select-wrap{flex:0 0 auto}.select-wrap select{height:46px;font:inherit;padding:0 34px 0 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);cursor:pointer}
+.search input{width:100%;height:46px;font:inherit;padding:0 14px 0 42px;border:1px solid var(--border);border-radius:var(--control-radius);background:var(--card);color:var(--text);-webkit-appearance:none;appearance:none}
+.select-wrap{flex:0 0 auto}.select-wrap select{height:46px;font:inherit;padding:0 34px 0 14px;border:1px solid var(--border);border-radius:var(--control-radius);background-color:var(--card);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:13px;color:var(--text);cursor:pointer;-webkit-appearance:none;appearance:none}
+@media (prefers-color-scheme:dark){.select-wrap select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa3af' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3C/svg%3E")}}
 #lenderFilter{min-width:150px}#sort{min-width:128px}
 .search input:focus,.select-wrap select:focus{outline:2px solid var(--accent);outline-offset:1px}
 @media (max-width:640px){.wrap{padding:20px 12px 40px}h1{font-size:26px}.lang-toggle button{padding:6px 12px}.search{flex-basis:100%}.filter-wrap{flex:1 1 150px}.filter-wrap select{width:100%}.sort-wrap{margin-left:auto}}
 .fold-actions{display:flex;gap:8px;margin:8px 0 16px}
-.fold-actions button{border-color:transparent;background:var(--quiet);border-radius:10px;padding:8px 14px;font-size:14px}
+.fold-actions button{border-color:transparent;background:var(--quiet);border-radius:var(--control-radius);padding:8px 14px;font-size:14px}
 .empty{color:var(--muted);text-align:center;padding:28px 0;font-size:14px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:10px 0}
 .cardhead{display:flex;justify-content:space-between;gap:10px;cursor:pointer;align-items:flex-start}
